@@ -424,6 +424,7 @@ function App() {
 
   // 3D Card Parallax & Spotlight Border effect
   const handleCardMouseMove = (e) => {
+    if (typeof e.clientX !== 'number' || typeof e.clientY !== 'number') return;
     const card = e.currentTarget;
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -525,22 +526,6 @@ function App() {
         window.requestAnimationFrame(() => {
           const shouldBeScrolled = window.scrollY > 50;
           setScrolled(prev => prev !== shouldBeScrolled ? shouldBeScrolled : prev);
-
-          // Determine active section for scroll highlights
-          const sections = ['hero', 'about', 'skills', 'projects', 'achievements', 'experience', 'contact'];
-          const scrollPos = window.scrollY + 200;
-
-          for (const section of sections) {
-            const el = document.getElementById(section);
-            if (el) {
-              const top = el.offsetTop;
-              const height = el.offsetHeight;
-              if (scrollPos >= top && scrollPos < top + height) {
-                setActiveSection(prev => prev !== section ? section : prev);
-                break;
-              }
-            }
-          }
           ticking = false;
         });
         ticking = true;
@@ -551,10 +536,45 @@ function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Track mouse coordinates for background cursor glow
+  // Monitor active section using IntersectionObserver (highly performant, prevents thrashing)
   useEffect(() => {
+    const sections = ['hero', 'about', 'skills', 'projects', 'achievements', 'experience', 'contact'];
+    const observerOptions = {
+      root: null,
+      rootMargin: '-30% 0px -50% 0px', // Trigger when the section occupies the center viewport
+      threshold: 0
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setActiveSection(entry.target.id);
+        }
+      });
+    }, observerOptions);
+
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) observer.unobserve(el);
+      });
+    };
+  }, []);
+
+  // Track mouse coordinates for background cursor glow (disabled on touch devices)
+  useEffect(() => {
+    const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    if (isTouch) return;
+
     const updateMousePos = (e) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
+      if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+        setMousePos({ x: e.clientX, y: e.clientY });
+      }
     };
     window.addEventListener('mousemove', updateMousePos);
     return () => window.removeEventListener('mousemove', updateMousePos);
