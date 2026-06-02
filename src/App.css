@@ -2866,3 +2866,27 @@
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
+
+/* Enable Scroll Snapping only on Desktop / Tablet (min-width: 769px) */
+@media (min-width: 769px) {
+  html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+  }
+
+  section, .philosophy-section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 85px 0;
+  }
+
+  .hero-section {
+    padding: 0;
+    min-height: 100vh;
+  }
+}

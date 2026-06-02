@@ -1559,28 +1559,28 @@ function App() {
               
             </div>
           </div>
+          
+          {/* --- FOOTER (inside contact section for clean scroll snapping) --- */}
+          <footer className="footer" style={{ borderTop: '1px solid var(--border-normal)', marginTop: '40px', padding: '24px 0 0', width: '100%' }}>
+            <div className="footer-container">
+              <div className="footer-socials">
+                <a href="https://github.com/fakhridwptra" className="social-icon" target="_blank" rel="noreferrer" aria-label="GitHub">
+                  <GithubIcon />
+                </a>
+                <a href="https://www.linkedin.com/in/fakhri-dwi-putra" className="social-icon" target="_blank" rel="noreferrer" aria-label="LinkedIn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+                </a>
+                <a href="mailto:fakhridwptra@gmail.com" className="social-icon" aria-label="Email">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                </a>
+              </div>
+              <p className="footer-copy" style={{ marginTop: '12px', margin: 0 }}>
+                {t.footer.copyright.replace('{year}', new Date().getFullYear())}
+              </p>
+            </div>
+          </footer>
         </section>
       </div>
-
-      {/* --- FOOTER --- */}
-      <footer className="footer">
-        <div className="footer-container">
-          <div className="footer-socials">
-            <a href="https://github.com/fakhridwptra" className="social-icon" target="_blank" rel="noreferrer" aria-label="GitHub">
-              <GithubIcon />
-            </a>
-            <a href="https://www.linkedin.com/in/fakhri-dwi-putra" className="social-icon" target="_blank" rel="noreferrer" aria-label="LinkedIn">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
-            </a>
-            <a href="mailto:fakhridwptra@gmail.com" className="social-icon" aria-label="Email">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            </a>
-          </div>
-          <p className="footer-copy">
-            {t.footer.copyright.replace('{year}', new Date().getFullYear())}
-          </p>
-        </div>
-      </footer>
 
       {/* --- CASE STUDY MODAL --- */}
       {activeProject && (
