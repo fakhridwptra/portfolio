@@ -227,29 +227,12 @@ const renderHighlightedCode = (lines) => {
 };
 
 const themeStyles = {
-  cyan: { // Cyberpunk Sleek (Electric Cyan & Neon Purple)
-    '--accent-primary': '#00f2fe',
-    '--accent-secondary': '#a855f7',
-    '--accent-glow': 'rgba(0, 242, 254, 0.25)',
-    '--accent-glow-purple': 'rgba(168, 85, 247, 0.25)'
-  },
-  purple: { // Space Silver / Platinum
-    '--accent-primary': '#f8fafc',
-    '--accent-secondary': '#64748b',
-    '--accent-glow': 'rgba(248, 250, 252, 0.15)',
-    '--accent-glow-purple': 'rgba(100, 116, 139, 0.15)'
-  },
-  green: { // Ice & Mint (Sky Blue & Emerald Green)
-    '--accent-primary': '#38bdf8',
-    '--accent-secondary': '#10b981',
-    '--accent-glow': 'rgba(56, 189, 248, 0.25)',
-    '--accent-glow-purple': 'rgba(16, 185, 129, 0.25)'
-  },
-  gold: { // Sunset Glow (Coral Sunset & Gold Amber)
-    '--accent-primary': '#ff7e5f',
-    '--accent-secondary': '#f59e0b',
-    '--accent-glow': 'rgba(255, 126, 95, 0.25)',
-    '--accent-glow-purple': 'rgba(245, 158, 11, 0.25)'
+  mono: { // Premium Black & White / Platinum Silver
+    '--accent-primary': '#ffffff',
+    '--accent-secondary': '#a1a1aa',
+    '--accent-glow': 'rgba(255, 255, 255, 0.15)',
+    '--accent-glow-purple': 'rgba(161, 161, 170, 0.15)',
+    '--accent-emerald': '#e4e4e7'
   }
 };
 
@@ -363,7 +346,7 @@ function App() {
   const [activeProject, setActiveProject] = useState(null);
 
   // God-tier feature states
-  const [accentColor, setAccentColor] = useState('cyan');
+  const [accentColor, setAccentColor] = useState('mono');
   const [showPicker, setShowPicker] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -643,10 +626,7 @@ function App() {
       ctx.fillStyle = 'rgba(4, 4, 9, 0.08)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       
-      let charColor = '#00f2fe'; // cyan
-      if (accentColor === 'purple') charColor = '#a855f7';
-      else if (accentColor === 'green') charColor = '#10b981';
-      else if (accentColor === 'gold') charColor = '#f59e0b';
+      let charColor = '#ffffff'; // White Matrix rain
       
       ctx.fillStyle = charColor;
       ctx.font = fontSize + 'px monospace';
@@ -1630,41 +1610,7 @@ function App() {
         </div>
       )}
 
-      {/* 6. Accent Color Switcher Panel */}
-      <div className="theme-picker-container">
-        <button 
-          className="theme-picker-toggle" 
-          onClick={() => { handleClickSound(); setShowPicker(!showPicker); }}
-          onMouseEnter={handleHoverSound}
-          aria-label="Change Accent Color"
-        >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path><path d="M12 6a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path><path d="M6 10a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path><path d="M6 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path><path d="M12 21a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path><path d="M18 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path><path d="M18 10a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"></path></svg>
-        </button>
-        {showPicker && (
-          <div className="theme-picker-panel">
-            <div 
-              className={`color-dot cyan ${accentColor === 'cyan' ? 'active' : ''}`} 
-              onClick={() => { handleClickSound(); setAccentColor('cyan'); setShowPicker(false); }}
-              title="Neon Cyan"
-            ></div>
-            <div 
-              className={`color-dot purple ${accentColor === 'purple' ? 'active' : ''}`} 
-              onClick={() => { handleClickSound(); setAccentColor('purple'); setShowPicker(false); }}
-              title="Neon Purple"
-            ></div>
-            <div 
-              className={`color-dot green ${accentColor === 'green' ? 'active' : ''}`} 
-              onClick={() => { handleClickSound(); setAccentColor('green'); setShowPicker(false); }}
-              title="Emerald Green"
-            ></div>
-            <div 
-              className={`color-dot gold ${accentColor === 'gold' ? 'active' : ''}`} 
-              onClick={() => { handleClickSound(); setAccentColor('gold'); setShowPicker(false); }}
-              title="Amber Gold"
-            ></div>
-          </div>
-        )}
-      </div>
+
 
       {/* 10. PDF Resume Previewer Lightbox */}
       {showCvPreview && (

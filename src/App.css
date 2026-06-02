@@ -1,19 +1,19 @@
 :root {
-  --bg-dark: #030308;
-  --bg-card: rgba(10, 11, 24, 0.35); /* more transparent for premium glassmorphism */
-  --bg-card-hover: rgba(15, 17, 36, 0.5);
-  --accent-primary: #00f2fe; /* Glowing Cyan */
-  --accent-secondary: #a855f7; /* Neon Purple */
-  --accent-emerald: #10b981; /* CornAI Green */
+  --bg-dark: #050505;
+  --bg-card: rgba(20, 20, 20, 0.35); /* more transparent for premium glassmorphism */
+  --bg-card-hover: rgba(30, 30, 30, 0.5);
+  --accent-primary: #ffffff; /* Glowing Platinum White */
+  --accent-secondary: #a1a1aa; /* Zinc Gray / Silver */
+  --accent-emerald: #e4e4e7; /* Zinc White */
   --text-main: #f8fafc; /* Ultra clean white */
-  --text-muted: #94a3b8; /* Soft slate gray */
-  --text-dim: #64748b;
-  --border-glow: rgba(0, 242, 254, 0.2);
-  --border-normal: rgba(255, 255, 255, 0.03);
-  --glass-border: rgba(255, 255, 255, 0.05);
-  --gradient-main: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
-  --shadow-glow: 0 0 25px rgba(0, 242, 254, 0.15);
-  --shadow-glow-strong: 0 0 40px rgba(0, 242, 254, 0.3);
+  --text-muted: #a1a1aa; /* Soft slate gray */
+  --text-dim: #71717a;
+  --border-glow: rgba(255, 255, 255, 0.15);
+  --border-normal: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --gradient-main: linear-gradient(135deg, #ffffff 0%, #71717a 100%);
+  --shadow-glow: 0 0 25px rgba(255, 255, 255, 0.08);
+  --shadow-glow-strong: 0 0 40px rgba(255, 255, 255, 0.15);
   --font-heading: 'Outfit', sans-serif;
 }
 
@@ -21,7 +21,7 @@
 .app-container {
   min-height: 100vh;
   position: relative;
-  background: radial-gradient(ellipse at 50% -20%, #12132e 0%, #030308 80%), #030308;
+  background: radial-gradient(ellipse at 50% -20%, #1c1c1f 0%, #050505 85%), #050505;
   overflow-x: hidden;
   font-family: 'Inter', sans-serif;
 }
@@ -47,7 +47,7 @@
   left: -10%;
   width: 70vw;
   height: 70vw;
-  background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 70%);
   filter: blur(150px);
   pointer-events: none;
   z-index: 1;
@@ -59,7 +59,7 @@
   right: -10%;
   width: 60vw;
   height: 60vw;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.07) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.02) 0%, transparent 70%);
   filter: blur(150px);
   pointer-events: none;
   z-index: 1;
@@ -72,7 +72,7 @@
   transform: translate(-50%, -50%);
   width: 50vw;
   height: 50vw;
-  background: radial-gradient(circle, rgba(16, 185, 129, 0.04) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.01) 0%, transparent 70%);
   filter: blur(180px);
   pointer-events: none;
   z-index: 1;
