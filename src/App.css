@@ -1207,10 +1207,75 @@
 @media (max-width: 768px) {
   .navbar {
     height: 70px;
+    transition: height 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
   }
   
+  .navbar.menu-open {
+    height: auto;
+    padding-bottom: 20px;
+    border-radius: 20px;
+    background: rgba(5, 5, 12, 0.96) !important;
+    backdrop-filter: blur(35px) saturate(180%);
+    -webkit-backdrop-filter: blur(35px) saturate(180%);
+    border-color: rgba(0, 242, 254, 0.25);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(0, 242, 254, 0.08);
+  }
+  
+  .navbar.menu-open .nav-container {
+    flex-wrap: wrap;
+  }
+  
+  .navbar.menu-open .nav-actions {
+    margin-top: 15px;
+    width: 100%;
+    justify-content: space-between;
+    border-top: 1px solid var(--border-normal);
+    padding-top: 15px;
+  }
+
   .nav-menu {
-    display: none; /* Mobile navigation toggle logic can be built */
+    display: none;
+  }
+  
+  .nav-menu.show {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 16px;
+    margin-top: 20px;
+    padding: 10px 0;
+    align-items: center;
+    border-top: 1px solid var(--border-normal);
+    padding-top: 20px;
+  }
+  
+  .nav-menu.show li {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .nav-menu.show .nav-link {
+    display: block;
+    width: 100%;
+    padding: 10px 0;
+    font-size: 1.1rem;
+  }
+  
+  .mobile-toggle {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 4px;
+    transition: transform 0.3s ease, color 0.3s ease;
+  }
+  
+  .mobile-toggle:hover {
+    color: var(--accent-primary);
   }
   
   .nav-actions {

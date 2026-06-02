@@ -380,6 +380,7 @@ function App() {
   const [showCvPreview, setShowCvPreview] = useState(false);
   const [isHackerMode, setIsHackerMode] = useState(false);
   const [projectFilter, setProjectFilter] = useState('all');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const getLoadingLogs = (progress) => {
     const logs = ['> INITIALIZING PORTFOLIO ENGINE...'];
@@ -796,6 +797,7 @@ function App() {
         <div 
           className={`loading-screen ${isFadingOut ? 'fade-out' : ''}`}
           onClick={handleSkipIntro}
+          onTouchStart={handleSkipIntro}
           style={{ cursor: 'pointer' }}
         >
           <div className="splash-container">
@@ -867,18 +869,18 @@ function App() {
       </div>
 
       {/* --- HEADER / NAVBAR --- */}
-      <header className={`navbar ${scrolled ? 'scrolled' : ''}`}>
+      <header className={`navbar ${scrolled ? 'scrolled' : ''} ${isMobileMenuOpen ? 'menu-open' : ''}`}>
         <nav className="nav-container">
-          <a href="#hero" className="nav-logo" id="nav-logo">
+          <a href="#hero" className="nav-logo" id="nav-logo" onClick={() => setIsMobileMenuOpen(false)}>
             FAKHRI<span className="dot"></span>
           </a>
-          <ul className="nav-menu">
-            <li><a href="#about" className={`nav-link ${activeSection === 'about' ? 'active' : ''}`} onMouseEnter={handleHoverSound}>{t.nav.about}</a></li>
-            <li><a href="#skills" className={`nav-link ${activeSection === 'skills' ? 'active' : ''}`} onMouseEnter={handleHoverSound}>{t.nav.skills}</a></li>
-            <li><a href="#projects" className={`nav-link ${activeSection === 'projects' ? 'active' : ''}`} onMouseEnter={handleHoverSound}>{t.nav.projects}</a></li>
-            <li><a href="#achievements" className={`nav-link ${activeSection === 'achievements' ? 'active' : ''}`} onMouseEnter={handleHoverSound}>{t.nav.achievements}</a></li>
-            <li><a href="#experience" className={`nav-link ${activeSection === 'experience' ? 'active' : ''}`} onMouseEnter={handleHoverSound}>{t.nav.experience}</a></li>
-            <li><a href="#contact" className={`nav-link ${activeSection === 'contact' ? 'active' : ''}`} onMouseEnter={handleHoverSound}>{t.nav.contact}</a></li>
+          <ul className={`nav-menu ${isMobileMenuOpen ? 'show' : ''}`}>
+            <li><a href="#about" className={`nav-link ${activeSection === 'about' ? 'active' : ''}`} onMouseEnter={handleHoverSound} onClick={() => setIsMobileMenuOpen(false)}>{t.nav.about}</a></li>
+            <li><a href="#skills" className={`nav-link ${activeSection === 'skills' ? 'active' : ''}`} onMouseEnter={handleHoverSound} onClick={() => setIsMobileMenuOpen(false)}>{t.nav.skills}</a></li>
+            <li><a href="#projects" className={`nav-link ${activeSection === 'projects' ? 'active' : ''}`} onMouseEnter={handleHoverSound} onClick={() => setIsMobileMenuOpen(false)}>{t.nav.projects}</a></li>
+            <li><a href="#achievements" className={`nav-link ${activeSection === 'achievements' ? 'active' : ''}`} onMouseEnter={handleHoverSound} onClick={() => setIsMobileMenuOpen(false)}>{t.nav.achievements}</a></li>
+            <li><a href="#experience" className={`nav-link ${activeSection === 'experience' ? 'active' : ''}`} onMouseEnter={handleHoverSound} onClick={() => setIsMobileMenuOpen(false)}>{t.nav.experience}</a></li>
+            <li><a href="#contact" className={`nav-link ${activeSection === 'contact' ? 'active' : ''}`} onMouseEnter={handleHoverSound} onClick={() => setIsMobileMenuOpen(false)}>{t.nav.contact}</a></li>
           </ul>
           <div className="nav-actions">
             <button className="lang-toggle" onClick={handleLangToggle} onMouseEnter={handleHoverSound} aria-label="Toggle language">
@@ -905,6 +907,14 @@ function App() {
               style={{ background: 'transparent', cursor: 'pointer' }}
             >
               {t.nav.resume}
+            </button>
+            <button 
+              className="mobile-toggle"
+              onClick={() => { handleClickSound(); setIsMobileMenuOpen(!isMobileMenuOpen); }}
+              aria-label="Toggle menu"
+              style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
+            >
+              {isMobileMenuOpen ? '✕' : '☰'}
             </button>
           </div>
         </nav>
