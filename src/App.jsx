@@ -364,7 +364,6 @@ function App() {
   const [isHackerMode, setIsHackerMode] = useState(false);
   const [projectFilter, setProjectFilter] = useState('all');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   const getLoadingLogs = (progress) => {
     const logs = ['> INITIALIZING PORTFOLIO ENGINE...'];
@@ -513,12 +512,6 @@ function App() {
           const shouldBeScrolled = scrollVal > 50;
           setScrolled(prev => prev !== shouldBeScrolled ? shouldBeScrolled : prev);
 
-          // 2. Scroll progress calculation
-          const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-          if (totalHeight > 0) {
-            const progress = (scrollVal / totalHeight) * 100;
-            setScrollProgress(progress);
-          }
 
           // 3. Parallax effect on ambient glow spots
           const glow1 = document.querySelector('.glow-spot-1');
@@ -809,10 +802,7 @@ function App() {
 
   return (
     <div className={`app-container ${isLoading ? 'intro-loading' : 'intro-complete'}`} style={themeStyles[accentColor]}>
-      {/* Scroll Progress Bar */}
-      <div className="scroll-progress-container">
-        <div className="scroll-progress-bar" style={{ width: `${scrollProgress}%` }}></div>
-      </div>
+
       {/* 1. Splash Welcome Screen */}
       {isLoading && (
         <div 
