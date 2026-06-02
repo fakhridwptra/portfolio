@@ -509,18 +509,6 @@ function App() {
   useEffect(() => {
     let ticking = false;
     const handleScroll = () => {
-      // Trigger warp speed and hide elements instantly on scroll
-      setIsWarping(true);
-
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
-      }
-
-      // Debounce to restore normal speed and reveal contents when scrolling snaps/stops
-      scrollTimeoutRef.current = setTimeout(() => {
-        setIsWarping(false);
-      }, 250);
-
       if (!ticking) {
         window.requestAnimationFrame(() => {
           // 1. Scrolled navbar style
@@ -541,13 +529,17 @@ function App() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (scrollTimeoutRef.current) {
-        clearTimeout(scrollTimeoutRef.current);
-      }
-    };
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Trigger warp speed animation on section changes (Stable single-trigger 800ms timer)
+  useEffect(() => {
+    setIsWarping(true);
+    const timer = setTimeout(() => {
+      setIsWarping(false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [activeSection]);
 
   // Monitor active section using IntersectionObserver (highly performant, prevents thrashing)
   useEffect(() => {
@@ -695,7 +687,7 @@ function App() {
     
     const observerOptions = {
       root: null,
-      threshold: 0.05, // trigger when 5% of the section is visible
+      threshold: 0.45, // Trigger only when mostly centered in viewport
       rootMargin: '0px 0px -60px 0px'
     };
     
@@ -703,6 +695,9 @@ function App() {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('section-visible');
+        } else {
+          // Reset when scrolling out of view to allow re-animation on return
+          entry.target.classList.remove('section-visible');
         }
       });
     }, observerOptions);
