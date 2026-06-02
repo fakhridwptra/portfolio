@@ -364,6 +364,7 @@ function App() {
   const [isHackerMode, setIsHackerMode] = useState(false);
   const [projectFilter, setProjectFilter] = useState('all');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   const getLoadingLogs = (progress) => {
     const logs = ['> INITIALIZING PORTFOLIO ENGINE...'];
@@ -501,14 +502,30 @@ function App() {
     playSynthSound(900, 'sine', 0.05);
   };
 
-  // Change navbar appearance on scroll (Optimized to prevent layout jitter)
+  // Change navbar appearance, scroll progress, and parallax on scroll (Optimized to prevent layout jitter)
   useEffect(() => {
     let ticking = false;
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          const shouldBeScrolled = window.scrollY > 50;
+          // 1. Scrolled navbar style
+          const scrollVal = window.scrollY;
+          const shouldBeScrolled = scrollVal > 50;
           setScrolled(prev => prev !== shouldBeScrolled ? shouldBeScrolled : prev);
+
+          // 2. Scroll progress calculation
+          const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+          if (totalHeight > 0) {
+            const progress = (scrollVal / totalHeight) * 100;
+            setScrollProgress(progress);
+          }
+
+          // 3. Parallax effect on ambient glow spots
+          const glow1 = document.querySelector('.glow-spot-1');
+          const glow2 = document.querySelector('.glow-spot-2');
+          if (glow1) glow1.style.transform = `translate3d(0, ${scrollVal * 0.15}px, 0)`;
+          if (glow2) glow2.style.transform = `translate3d(0, -${scrollVal * 0.1}px, 0)`;
+
           ticking = false;
         });
         ticking = true;
@@ -792,6 +809,10 @@ function App() {
 
   return (
     <div className={`app-container ${isLoading ? 'intro-loading' : 'intro-complete'}`} style={themeStyles[accentColor]}>
+      {/* Scroll Progress Bar */}
+      <div className="scroll-progress-container">
+        <div className="scroll-progress-bar" style={{ width: `${scrollProgress}%` }}></div>
+      </div>
       {/* 1. Splash Welcome Screen */}
       {isLoading && (
         <div 
