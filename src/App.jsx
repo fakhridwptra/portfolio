@@ -3,6 +3,7 @@ import './App.css';
 import { translations } from './translations';
 import profileImg from './assets/poto_profil.jpeg';
 import SpaceBackground from './SpaceBackground';
+import Interactive3DShape from './Interactive3DShape';
 
 // Hardcoded particle layout to avoid resetting animations on render
 const particlesData = Array.from({ length: 15 }).map((_, i) => ({
@@ -972,6 +973,9 @@ function App() {
             <div className="hero-image-container">
               <div className="hero-image-glow-ring"></div>
               <img src={profileImg} alt="Fakhri Dwi Putra" className="hero-profile-image" />
+              <div className="hero-3d-orbit" style={{ position: 'absolute', zIndex: 6, bottom: '-15px', right: '-15px' }}>
+                <Interactive3DShape type="sphere" size={100} />
+              </div>
             </div>
           </div>
           
@@ -1269,21 +1273,16 @@ function App() {
                   {/* Decorative Project Art */}
                   <div className="project-visual" style={{ zIndex: 2 }}>
                     <div className="project-placeholder-art">
-                      {isCornAI || isTabayun ? (
-                        <>
-                          <SmartphoneIcon />
-                          <span style={{ fontSize: '0.8rem', color: visualColor, marginTop: '4px', letterSpacing: '2px' }}>
-                            {isCornAI ? "AI SCANNER" : "AI MOBILE APP"}
-                          </span>
-                        </>
+                      {isCornAI ? (
+                        <Interactive3DShape type="octahedron" size={120} />
+                      ) : isTabayun ? (
+                        <Interactive3DShape type="cube" size={120} />
                       ) : (
-                        <>
-                          <CodeIcon />
-                          <span style={{ fontSize: '0.8rem', color: visualColor, marginTop: '4px', letterSpacing: '2px' }}>
-                            WEB APP
-                          </span>
-                        </>
+                        <Interactive3DShape type="torus" size={120} />
                       )}
+                      <span style={{ fontSize: '0.8rem', color: visualColor, marginTop: '8px', letterSpacing: '2px' }}>
+                        {isCornAI ? "AI SCANNER" : isTabayun ? "AI MOBILE APP" : "WEB APP"}
+                      </span>
                     </div>
                   </div>
 
