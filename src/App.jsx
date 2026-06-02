@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './App.css';
 import { translations } from './translations';
 import profileImg from './assets/poto_profil.jpeg';
+import SpaceBackground from './SpaceBackground';
 
 // Hardcoded particle layout to avoid resetting animations on render
 const particlesData = Array.from({ length: 15 }).map((_, i) => ({
@@ -342,6 +343,7 @@ function App() {
   const [formStatus, setFormStatus] = useState({ type: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
+  const [isWarping, setIsWarping] = useState(false);
   const [mousePos, setMousePos] = useState({ x: -100, y: -100 });
   const [activeProject, setActiveProject] = useState(null);
 
@@ -558,6 +560,15 @@ function App() {
       });
     };
   }, []);
+
+  // Trigger warp speed animation on section changes
+  useEffect(() => {
+    setIsWarping(true);
+    const timer = setTimeout(() => {
+      setIsWarping(false);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [activeSection]);
 
   // Track mouse coordinates for background cursor glow (disabled on touch devices)
   useEffect(() => {
@@ -802,6 +813,7 @@ function App() {
 
   return (
     <div className={`app-container ${isLoading ? 'intro-loading' : 'intro-complete'}`} style={themeStyles[accentColor]}>
+      <SpaceBackground isWarping={isWarping} />
 
       {/* 1. Splash Welcome Screen */}
       {isLoading && (
