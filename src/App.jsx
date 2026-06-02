@@ -356,6 +356,7 @@ function App() {
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const progressIntervalRef = React.useRef(null);
+  const scrollTimeoutRef = React.useRef(null);
   // loadingLogs state removed in favor of pure render function
   const [terminalInput, setTerminalInput] = useState('');
   const [terminalHistory, setTerminalHistory] = useState([
@@ -508,13 +509,24 @@ function App() {
   useEffect(() => {
     let ticking = false;
     const handleScroll = () => {
+      // Trigger warp speed and hide elements instantly on scroll
+      setIsWarping(true);
+
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+
+      // Debounce to restore normal speed and reveal contents when scrolling snaps/stops
+      scrollTimeoutRef.current = setTimeout(() => {
+        setIsWarping(false);
+      }, 250);
+
       if (!ticking) {
         window.requestAnimationFrame(() => {
           // 1. Scrolled navbar style
           const scrollVal = window.scrollY;
           const shouldBeScrolled = scrollVal > 50;
           setScrolled(prev => prev !== shouldBeScrolled ? shouldBeScrolled : prev);
-
 
           // 3. Parallax effect on ambient glow spots
           const glow1 = document.querySelector('.glow-spot-1');
@@ -529,7 +541,12 @@ function App() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+    };
   }, []);
 
   // Monitor active section using IntersectionObserver (highly performant, prevents thrashing)
@@ -562,14 +579,7 @@ function App() {
     };
   }, []);
 
-  // Trigger warp speed animation on section changes
-  useEffect(() => {
-    setIsWarping(true);
-    const timer = setTimeout(() => {
-      setIsWarping(false);
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [activeSection]);
+
 
   // Track mouse coordinates for background cursor glow (disabled on touch devices)
   useEffect(() => {
