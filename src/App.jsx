@@ -813,7 +813,7 @@ function App() {
   );
 
   return (
-    <div className={`app-container ${isLoading ? 'intro-loading' : 'intro-complete'}`} style={themeStyles[accentColor]}>
+    <div className={`app-container ${isLoading ? 'intro-loading' : 'intro-complete'} ${isWarping ? 'warp-active' : ''}`} style={themeStyles[accentColor]}>
       <SpaceBackground isWarping={isWarping} />
 
       {/* 1. Splash Welcome Screen */}

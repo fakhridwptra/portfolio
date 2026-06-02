@@ -2905,3 +2905,21 @@ section, .philosophy-section {
     padding-top: 100px;
   }
 }
+
+/* Sync text/card content reveals with space travel warp snapping */
+.app-container.warp-active .section-reveal-3d .section-title-wrapper,
+.app-container.warp-active .section-reveal-3d .about-text p,
+.app-container.warp-active .section-reveal-3d .project-card,
+.app-container.warp-active .section-reveal-3d .skill-category-card,
+.app-container.warp-active .section-reveal-3d .stat-card,
+.app-container.warp-active .section-reveal-3d .timeline-item,
+.app-container.warp-active .section-reveal-3d .contact-info-card,
+.app-container.warp-active .section-reveal-3d .contact-card,
+.app-container.warp-active .section-reveal-3d .terminal-box,
+.app-container.warp-active .section-reveal-3d .code-playground,
+.app-container.warp-active .section-reveal-3d .github-stats-card {
+  opacity: 0 !important;
+  transform: perspective(1200px) rotateX(20deg) translateZ(-500px) translateY(60px) !important;
+  filter: blur(8px) !important;
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out, filter 0.35s ease-out !important;
+}
