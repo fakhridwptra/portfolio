@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 const SpaceBackground = ({ isWarping }) => {
   const canvasRef = useRef(null);
   const starsRef = useRef([]);
+  const shootingStarsRef = useRef([]);
   const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const speedRef = useRef(1.2);
   const requestRef = useRef(null);
@@ -14,12 +15,10 @@ const SpaceBackground = ({ isWarping }) => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Detect touch device/mobile
     const isMobile = 
       typeof window !== 'undefined' && 
       ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth < 768);
 
-    // Set dimensions
     const resizeCanvas = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -27,26 +26,26 @@ const SpaceBackground = ({ isWarping }) => {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    // Initialize stars
+    // Initialize stars (Dual-layer setup: Background stars and Foreground stars)
     const maxDepth = 1000;
-    const numStars = isMobile ? 60 : 180;
+    const numStars = isMobile ? 60 : 200;
     const stars = [];
     for (let i = 0; i < numStars; i++) {
+      const isForeground = !isMobile && Math.random() > 0.65;
       stars.push({
-        x: (Math.random() - 0.5) * window.innerWidth * 1.5,
-        y: (Math.random() - 0.5) * window.innerHeight * 1.5,
+        x: (Math.random() - 0.5) * window.innerWidth * 1.6,
+        y: (Math.random() - 0.5) * window.innerHeight * 1.6,
         z: Math.random() * maxDepth,
-        size: 0.6 + Math.random() * 1.6,
+        size: isForeground ? 1.4 + Math.random() * 1.4 : 0.6 + Math.random() * 0.8,
+        layer: isForeground ? 'fg' : 'bg',
         px: 0,
         py: 0
       });
     }
     starsRef.current = stars;
 
-    // Track mouse on desktop
     const handleMouseMove = (e) => {
       if (isMobile) return;
-      // Calculate normalized coords (-0.5 to 0.5)
       mouseRef.current.targetX = (e.clientX / window.innerWidth) - 0.5;
       mouseRef.current.targetY = (e.clientY / window.innerHeight) - 0.5;
     };
@@ -57,74 +56,118 @@ const SpaceBackground = ({ isWarping }) => {
 
     // Animation Loop
     const draw = () => {
-      // Clear canvas with a transparent slate to allow App.css radial nebula gradients to show through
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       const width = canvas.width;
       const height = canvas.height;
 
-      // Smoothly interpolate mouse coordinates for organic parallax lag
       const mouse = mouseRef.current;
-      mouse.x += (mouse.targetX - mouse.x) * 0.05;
-      mouse.y += (mouse.targetY - mouse.y) * 0.05;
+      mouse.x += (mouse.targetX - mouse.x) * 0.04;
+      mouse.y += (mouse.targetY - mouse.y) * 0.04;
 
-      // Set projection centers with subtle cursor-driven camera panning
-      const centerX = width / 2 - mouse.x * (isMobile ? 0 : 60);
-      const centerY = height / 2 - mouse.y * (isMobile ? 0 : 60);
+      const centerX = width / 2 - mouse.x * (isMobile ? 0 : 50);
+      const centerY = height / 2 - mouse.y * (isMobile ? 0 : 50);
 
-      // Smoothly interpolate speed for cinematic acceleration/deceleration
-      const targetSpeed = isWarping ? 32 : 1.2;
+      // Smoothly interpolate warp speed transitions
+      const targetSpeed = isWarping ? 36 : 1.2;
       speedRef.current += (targetSpeed - speedRef.current) * 0.08;
       const speed = speedRef.current;
 
-      ctx.fillStyle = '#ffffff';
-      
-      // Select stroke styles for warp tails
-      ctx.strokeStyle = `rgba(255, 255, 255, ${isWarping ? 0.4 : 0})`;
-      ctx.lineWidth = 1.5;
-
+      // 1. UPDATE AND DRAW STARS
       for (let i = 0; i < stars.length; i++) {
         const star = stars[i];
 
-        // Move star closer along Z-axis (forward movement)
-        star.z -= speed;
+        // Layer-dependent speed multipliers (Parallax depth)
+        const speedMult = star.layer === 'fg' ? 1.45 : 0.65;
+        star.z -= speed * speedMult;
 
-        // Reset star if it passes the camera viewport
         if (star.z <= 0) {
           star.z = maxDepth;
-          star.x = (Math.random() - 0.5) * width * 1.5;
-          star.y = (Math.random() - 0.5) * height * 1.5;
-          // Reset previous positions to prevent visual glitches on warp resets
+          star.x = (Math.random() - 0.5) * width * 1.6;
+          star.y = (Math.random() - 0.5) * height * 1.6;
           star.px = 0;
           star.py = 0;
         }
 
-        // 3D Perspective Projection
         const k = 180.0 / star.z;
         const x = star.x * k + centerX;
         const y = star.y * k + centerY;
 
-        // Calculate opacity based on Z depth (closer = brighter, farther = faint)
         const depthOpacity = Math.max(0, Math.min(1, 1 - star.z / maxDepth));
 
         if (star.px !== 0 && star.py !== 0 && isWarping) {
-          // Hyperspace warp stretch: Draw line from previous projection to current projection
-          ctx.strokeStyle = `rgba(255, 255, 255, ${depthOpacity * 0.65})`;
+          // Double-drawing laser glow trails for warp effects
+          // Outer glow envelope (thick, transparent)
+          ctx.strokeStyle = `rgba(255, 255, 255, ${depthOpacity * 0.16})`;
+          ctx.lineWidth = star.layer === 'fg' ? 4.5 : 2.5;
+          ctx.beginPath();
+          ctx.moveTo(star.px, star.py);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+
+          // Inner core laser (thin, solid)
+          ctx.strokeStyle = `rgba(255, 255, 255, ${depthOpacity * 0.95})`;
+          ctx.lineWidth = star.layer === 'fg' ? 1.6 : 0.9;
           ctx.beginPath();
           ctx.moveTo(star.px, star.py);
           ctx.lineTo(x, y);
           ctx.stroke();
         } else {
-          // Faint star glow representation: Draw simple circles/squares
-          ctx.fillStyle = `rgba(255, 255, 255, ${depthOpacity})`;
+          // Standard star representation
+          ctx.fillStyle = `rgba(255, 255, 255, ${depthOpacity * (star.layer === 'fg' ? 0.9 : 0.6)})`;
           ctx.beginPath();
-          ctx.arc(x, y, star.size * (k * 0.25 + 0.55), 0, Math.PI * 2);
+          ctx.arc(x, y, star.size * (k * 0.2 + 0.6), 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Cache coordinates to create motion blur vectors in the next frame
         star.px = x;
         star.py = y;
+      }
+
+      // 2. UPDATE AND DRAW SHOOTING STARS (Desktop only)
+      if (!isMobile) {
+        const shootingStars = shootingStarsRef.current;
+
+        // Spawn new shooting stars randomly (approx. 1.2% chance per frame)
+        if (Math.random() < 0.012 && shootingStars.length < 3 && !isWarping) {
+          shootingStars.push({
+            x: Math.random() * width,
+            y: Math.random() * height * 0.45,
+            dx: (6 + Math.random() * 9) * (Math.random() > 0.5 ? 1 : -1),
+            dy: 3 + Math.random() * 4,
+            length: 80 + Math.random() * 120,
+            opacity: 0.8,
+            life: 25 + Math.random() * 25
+          });
+        }
+
+        for (let i = shootingStars.length - 1; i >= 0; i--) {
+          const ss = shootingStars[i];
+          ss.x += ss.dx;
+          ss.y += ss.dy;
+          ss.opacity -= 0.8 / ss.life;
+          ss.life--;
+
+          if (ss.life <= 0 || ss.opacity <= 0) {
+            shootingStars.splice(i, 1);
+            continue;
+          }
+
+          // Draw shooting star laser trail
+          ctx.save();
+          const grad = ctx.createLinearGradient(ss.x - ss.dx * ss.length * 0.1, ss.y - ss.dy * ss.length * 0.1, ss.x, ss.y);
+          grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          grad.addColorStop(0.8, `rgba(255, 255, 255, ${ss.opacity * 0.2})`);
+          grad.addColorStop(1, `rgba(255, 255, 255, ${ss.opacity})`);
+
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(ss.x - ss.dx * ss.length * 0.1, ss.y - ss.dy * ss.length * 0.1);
+          ctx.lineTo(ss.x, ss.y);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       requestRef.current = requestAnimationFrame(draw);

@@ -125,6 +125,14 @@ const shapesData = {
   torus: generateTorus(12, 8, 0.85, 0.38)
 };
 
+// Premium Neon-Glow Colors for Space Theme (Matching project categories)
+const colorsData = {
+  octahedron: { r: 16, g: 185, b: 129 }, // CornAI: Emerald Green
+  cube: { r: 99, g: 102, b: 241 },       // Tabayun: Cyber Indigo/Purple
+  torus: { r: 6, g: 182, b: 212 },       // Hoax Detection: Cyan
+  sphere: { r: 255, g: 255, b: 255 }      // Hero Globe: Pure Platinum White
+};
+
 const Interactive3DShape = ({ type = 'cube', size = 130 }) => {
   const canvasRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
@@ -146,6 +154,7 @@ const Interactive3DShape = ({ type = 'cube', size = 130 }) => {
     canvas.style.height = `${size}px`;
 
     const shape = shapesData[type] || shapesData.cube;
+    const color = colorsData[type] || colorsData.sphere;
     const fov = 400; // Focal length
 
     const draw = () => {
@@ -155,18 +164,18 @@ const Interactive3DShape = ({ type = 'cube', size = 130 }) => {
 
       const halfSize = size / 2;
 
-      // Update rotation speed (accelerate if hovered)
-      const speedMultiplier = isHovered ? 3.5 : 1.0;
+      // Accelerate rotation when user hovers
+      const speedMultiplier = isHovered ? 3.8 : 1.0;
       const rx = 0.007 * speedMultiplier;
       const ry = 0.013 * speedMultiplier;
       const rz = 0.004 * speedMultiplier;
 
       const angles = anglesRef.current;
-      angles.x += rx + mouseRef.current.y * 0.05;
-      angles.y += ry + mouseRef.current.x * 0.05;
+      angles.x += rx + mouseRef.current.y * 0.06;
+      angles.y += ry + mouseRef.current.x * 0.06;
       angles.z += rz;
 
-      // Reset mouse offsets slowly
+      // Friction dampening
       mouseRef.current.x *= 0.95;
       mouseRef.current.y *= 0.95;
 
@@ -179,29 +188,30 @@ const Interactive3DShape = ({ type = 'cube', size = 130 }) => {
 
       const projected = [];
 
-      // Rotate and Project Vertices
+      // Calculate base projection scale with hover pulse/expansion micro-animations
+      let baseScale = size * 0.35;
+      if (isHovered) {
+        // Slow organic breath pulse
+        baseScale *= 1.08 + Math.sin(Date.now() * 0.005) * 0.02;
+      }
+
       for (let i = 0; i < shape.vertices.length; i++) {
         const v = shape.vertices[i];
 
-        // Scale up base coordinates
-        const scaleVal = size * 0.35;
-        let x = v.x * scaleVal;
-        let y = v.y * scaleVal;
-        let z = v.z * scaleVal;
+        const x = v.x * baseScale;
+        const y = v.y * baseScale;
+        const z = v.z * baseScale;
 
-        // Rotate X
+        // Apply rotation matrices
         let y1 = y * cosX - z * sinX;
         let z1 = y * sinX + z * cosX;
 
-        // Rotate Y
         let x2 = x * cosY + z1 * sinY;
         let z2 = -x * sinY + z1 * cosY;
 
-        // Rotate Z
         let x3 = x2 * cosZ - y1 * sinZ;
         let y3 = x2 * sinZ + y1 * cosZ;
 
-        // 3D Projection coordinate mapping
         const distance = 250;
         const scaleK = fov / (fov + z2 + distance);
         const projX = x3 * scaleK + halfSize;
@@ -210,21 +220,29 @@ const Interactive3DShape = ({ type = 'cube', size = 130 }) => {
         projected.push({ x: projX, y: projY, z: z2 });
       }
 
-      // Draw Edges
-      ctx.lineWidth = isHovered ? 1.6 : 1.1;
-      
+      // Draw projected edges using dual-pass laser glow simulation on hover
       for (let i = 0; i < shape.edges.length; i++) {
         const edge = shape.edges[i];
         const p1 = projected[edge[0]];
         const p2 = projected[edge[1]];
 
-        // Depth cueing color (fades in the background)
         const avgZ = (p1.z + p2.z) / 2;
-        const maxScale = size * 0.35;
-        const opacity = Math.max(0.18, Math.min(0.9, 0.6 - avgZ / (maxScale * 2.5)));
+        const maxRange = baseScale;
+        const opacity = Math.max(0.18, Math.min(0.9, 0.6 - avgZ / (maxRange * 2.5)));
 
-        ctx.strokeStyle = `rgba(255, 255, 255, ${opacity * (isHovered ? 1 : 0.7)})`;
+        if (isHovered) {
+          // Pass 1: Semi-transparent outer neon glow envelope
+          ctx.strokeStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${opacity * 0.28})`;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
 
+        // Pass 2: High-contrast inner laser core
+        ctx.strokeStyle = `rgba(${color.r}, ${color.g}, ${color.b}, ${opacity * (isHovered ? 1.0 : 0.72)})`;
+        ctx.lineWidth = isHovered ? 1.5 : 1.1;
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
