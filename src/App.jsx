@@ -532,15 +532,6 @@ function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Trigger warp speed animation on section changes (Stable single-trigger 800ms timer)
-  useEffect(() => {
-    setIsWarping(true);
-    const timer = setTimeout(() => {
-      setIsWarping(false);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [activeSection]);
-
   // Monitor active section using IntersectionObserver (highly performant, prevents thrashing)
   useEffect(() => {
     const sections = ['hero', 'about', 'skills', 'projects', 'achievements', 'experience', 'contact'];
@@ -681,23 +672,22 @@ function App() {
     };
   }, [isHackerMode, accentColor]);
 
-  // 3D Scroll Reveal Observer
+  // 3D Scroll Reveal Observer - elements reveal once and stay visible
   useEffect(() => {
     const sections = document.querySelectorAll('section, .marquee-container, .philosophy-section, .github-stats-container');
     
     const observerOptions = {
       root: null,
-      threshold: 0.45, // Trigger only when mostly centered in viewport
-      rootMargin: '0px 0px -60px 0px'
+      threshold: 0.12, // Trigger early - when just 12% of section is visible
+      rootMargin: '0px 0px -40px 0px'
     };
     
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('section-visible');
-        } else {
-          // Reset when scrolling out of view to allow re-animation on return
-          entry.target.classList.remove('section-visible');
+          // Once revealed, stop observing - element stays visible forever
+          observer.unobserve(entry.target);
         }
       });
     }, observerOptions);
@@ -707,9 +697,7 @@ function App() {
       observer.observe(sec);
     });
     
-    return () => {
-      sections.forEach(sec => observer.unobserve(sec));
-    };
+    return () => observer.disconnect();
   }, []);
 
   const handleLangToggle = () => {
